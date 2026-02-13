@@ -2,9 +2,10 @@ use axum::{
     routing::post,
     Router,
 };
-use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::sync::Mutex;
+use tokio::net::TcpListener;
+
 
 mod dtos;
 mod handler;
@@ -29,11 +30,12 @@ async fn main() {
         .route("/emails/send", post(send_email_handler))
         .with_state(shared_sender);
 
-    let addr = SocketAddr::from(([127, 0, 0, 1], 3000).into());
-    println!("Server running at https://{}", addr);
 
-    axum::Server::bind(&addr)
-        .serve(app.into_make_service())
+    let listener = TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    eprintln!("Server running at https://{:?}", listener);
+    axum::serve(listener, app)
         .await
         .unwrap();
+
+
 }
